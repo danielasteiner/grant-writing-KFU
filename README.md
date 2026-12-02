@@ -53,6 +53,10 @@ Einladung, Bedingungen für Reisekostenerstattung (bis 600 €), allgemeine Work
 |---|---|
 | Leitfaden_MSCA-PF_Uni-Graz.md | Leitfaden in 10 Schritten: Förderfähigkeit, Budget, Part A/B, Querschnittsthemen, Zeitplan, Kontakte |
 | msca-kompass.html | Web-App: Eignungscheck, Zeitplan, Checkliste, Budgetrechner, Kontakte (im Browser öffnen) |
+| infografik-msca-pf.html | Einseitige Infografik: Förderfähigkeit, Fellowship-Typen, Bewertung, Zeitplan, Budget |
+| Podcast-Skript_MSCA-PF.md | Skript für eine ca. 10-minütige Podcast-Folge mit zwei Stimmen |
+
+Die Präsentation (12 Folien) liegt als Claude-Artifact vor und kann von dort als PowerPoint oder PDF exportiert werden.
 
 ### `99_Archiv/` – ältere Versionen
 RADIANCE-Handbuch 2025, Green Charter 2023 (Scan ohne Textebene).
