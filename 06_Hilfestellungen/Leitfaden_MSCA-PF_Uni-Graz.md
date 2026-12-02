@@ -1,6 +1,6 @@
 # MSCA Postdoctoral Fellowship an der Universität Graz – Leitfaden in 10 Schritten
 
-*Für externe Post-Docs, die mit der Uni Graz als Gastinstitution einreichen wollen. Stand: Ausschreibung 2026 (HORIZON-MSCA-2026-PF-01). Termine und Beträge vor Verwendung im [Funding & Tenders Portal](https://ec.europa.eu/info/funding-tenders/opportunities/portal) prüfen.*
+*Für externe Post-Docs, die mit der Uni Graz als Gastinstitution einreichen wollen. Stand: Ausschreibung 2026 (HORIZON-MSCA-2026-PF-01). Die Deadline 2026 ist vorbei; für die nächste Ausschreibung (voraussichtlich Öffnung April, Deadline September) Termine und Beträge im [Funding & Tenders Portal](https://ec.europa.eu/info/funding-tenders/opportunities/portal) prüfen. Interaktive Version mit Eignungscheck und Budgetrechner: `msca-kompass.html`.*
 
 ---
 

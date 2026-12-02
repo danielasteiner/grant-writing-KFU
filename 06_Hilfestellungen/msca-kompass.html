@@ -1,0 +1,390 @@
+<title>MSCA-PF Kompass Graz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<style>
+/* Layout: schmale Arbeitsfläche mit Reiterleiste; jedes Werkzeug eine Karte mit Ergebnis-Spalte */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#152033; --muted:#5a6578; --line:#d9dee7;
+  --accent:#2340b8; --accent-soft:#e6eafb; --star:#c99a12;
+  --ok:#1d7a4a; --ok-soft:#e3f3ea; --warn:#9a6400; --warn-soft:#fbf0d9; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#172033; --ink:#e7ecf5; --muted:#9aa6bb; --line:#2a3550;
+  --accent:#8fa6ff; --accent-soft:#1f2b52; --star:#e8c14a;
+  --ok:#6fd39c; --ok-soft:#173528; --warn:#f0bd5a; --warn-soft:#3a2e14; --bad:#ff8a80; --bad-soft:#401c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#172033; --ink:#e7ecf5; --muted:#9aa6bb; --line:#2a3550;
+  --accent:#8fa6ff; --accent-soft:#1f2b52; --star:#e8c14a;
+  --ok:#6fd39c; --ok-soft:#173528; --warn:#f0bd5a; --warn-soft:#3a2e14; --bad:#ff8a80; --bad-soft:#401c1a; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:flex;gap:8px;align-items:center}
+.stars{color:var(--star);letter-spacing:.15em}
+h1{font:700 clamp(28px,5vw,42px)/1.05 var(--f-display);margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:65ch}
+.countdown{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-top:6px}
+.countdown b{font:700 30px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.countdown span{color:var(--muted)}
+.dlrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.dlrow label{font-weight:600;color:var(--ink)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{font:600 14px var(--f-body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:18px}
+.panel h2{font:700 21px/1.2 var(--f-display);margin:0}
+.panel p.note{margin:0;color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.field{display:grid;gap:6px}
+.field label,.field legend{font-weight:600;font-size:14px}
+.field small{color:var(--muted);font-size:12.5px}
+input[type=date],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-width:100%}
+input[type=number]{width:110px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;gap:6px;align-items:center;font-weight:500;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.seg input{accent-color:var(--accent)}
+.form{display:grid;gap:16px}
+.results{display:grid;gap:10px;align-content:start}
+.res{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 12px;border-radius:8px;border-left:4px solid var(--line);background:var(--bg)}
+.res .pill{font:500 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;align-self:start;margin-top:2px}
+.res strong{font-size:14px}
+.res p{grid-column:2;margin:0;font-size:13px;color:var(--muted)}
+.res.ok{border-left-color:var(--ok)} .res.ok .pill{background:var(--ok-soft);color:var(--ok)}
+.res.warn{border-left-color:var(--warn)} .res.warn .pill{background:var(--warn-soft);color:var(--warn)}
+.res.bad{border-left-color:var(--bad)} .res.bad .pill{background:var(--bad-soft);color:var(--bad)}
+.verdict{font:700 18px/1.3 var(--f-display);padding:12px 14px;border-radius:8px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.warn{background:var(--warn-soft);color:var(--warn)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+/* Zeitplan */
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:110px 18px 1fr;gap:12px;align-items:start}
+.tl .d{font:500 13px/1.4 var(--f-mono);color:var(--muted);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.tl .dot{position:relative;height:100%;min-height:52px}
+.tl .dot::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .dot::after{content:"";position:absolute;left:3px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.tl li.past .dot::after{background:var(--accent)}
+.tl li.past .t{color:var(--muted)}
+.tl li.key .dot::after{border-color:var(--bad);background:var(--bad)}
+.tl .t{padding-bottom:14px}
+.tl .t b{display:block}
+.tl .t span{font-size:13px;color:var(--muted)}
+.tl .when{font:500 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-left:6px}
+@media (max-width:480px){.tl li{grid-template-columns:78px 18px 1fr}}
+/* Checkliste */
+.progress{display:grid;gap:6px}
+.bar{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.group{display:grid;gap:8px;align-content:start}
+.group h3{font:600 15px var(--f-display);margin:0;display:flex;justify-content:space-between;gap:8px}
+.group h3 span{font:500 12px var(--f-mono);color:var(--muted)}
+.chk{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font-size:14px;cursor:pointer}
+.chk input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.chk.done span{color:var(--muted);text-decoration:line-through}
+.ghost{font:600 13px var(--f-body);background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:6px 10px;cursor:pointer;justify-self:start}
+.ghost.armed{border-color:var(--bad);color:var(--bad)}
+/* Budget */
+.range{display:flex;gap:10px;align-items:center}
+.range input{flex:1;accent-color:var(--accent);min-width:0}
+.range output{font:500 14px var(--f-mono);min-width:72px;text-align:right}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;border-bottom:0;border-top:2px solid var(--ink)}
+.big{font:700 34px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.contact{padding:10px 12px;background:var(--bg);border-radius:8px;display:grid;gap:2px}
+.contact b{font-size:13px;color:var(--muted);font-weight:500}
+.contact code{font:500 13px var(--f-mono);user-select:all;word-break:break-all}
+footer{color:var(--muted);font-size:12.5px;max-width:75ch}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="stars">★★★</span> Marie Skłodowska-Curie Postdoctoral Fellowships · Universität Graz</div>
+    <h1>MSCA-PF Kompass Graz</h1>
+    <p class="lede">Prüfe in zwei Minuten, ob du einreichen kannst, plane deinen Weg bis zur Deadline und behalte alle Antragsteile im Blick. Regeln und Beträge: Ausschreibung 2026.</p>
+    <div class="countdown" id="countdown"></div>
+    <div class="dlrow"><label for="dl">Deadline der Ausschreibung</label> <input type="date" id="dl"> <small id="dlNote"></small></div>
+  </header>
+
+  <nav role="tablist" aria-label="Werkzeuge">
+    <button role="tab" id="tab-check" aria-controls="p-check" aria-selected="true">Eignungscheck</button>
+    <button role="tab" id="tab-plan" aria-controls="p-plan" aria-selected="false">Zeitplan</button>
+    <button role="tab" id="tab-list" aria-controls="p-list" aria-selected="false">Checkliste</button>
+    <button role="tab" id="tab-budget" aria-controls="p-budget" aria-selected="false">Budget</button>
+    <button role="tab" id="tab-contact" aria-controls="p-contact" aria-selected="false">Kontakte</button>
+  </nav>
+
+  <!-- Eignungscheck -->
+  <section class="panel" role="tabpanel" id="p-check" aria-labelledby="tab-check">
+    <h2>Bin ich förderfähig?</h2>
+    <div class="two">
+      <form class="form" id="elig" onsubmit="return false">
+        <fieldset class="field">
+          <legend>Fellowship-Typ</legend>
+          <div class="seg">
+            <label><input type="radio" name="type" value="EF" id="t-ef" checked> European (12–24 Monate in Graz)</label>
+            <label><input type="radio" name="type" value="GF" id="t-gf"> Global (Drittstaat + Rückkehr)</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="phd">Datum der Promotion bzw. erfolgreichen Verteidigung</label>
+          <input type="date" id="phd" value="2021-03-15">
+          <small>Verteidigung ohne Auflagen. Bei mehreren Doktoraten: das erste.</small>
+        </div>
+        <div class="field">
+          <label for="kids">Kinder, die nach der Promotion geboren wurden (Mutterschaft)</label>
+          <input type="number" id="kids" min="0" max="10" value="0">
+          <small>Pro Kind werden 18 Monate (548 Tage) abgezogen.</small>
+        </div>
+        <div class="field">
+          <label for="ded">Weitere abziehbare Zeiten in Monaten</label>
+          <input type="number" id="ded" min="0" max="200" value="0">
+          <small>Vaterschaftsurlaub, Präsenz-/Zivildienst, Zeiten außerhalb der Forschung, Krankenstand über 30 Tage.</small>
+        </div>
+        <div class="field">
+          <label for="at" id="atLabel">Monate in Österreich gelebt oder gearbeitet, in den 36 Monaten vor der Deadline</label>
+          <input type="number" id="at" min="0" max="36" value="3">
+          <small>Hauptwohnsitz oder Haupttätigkeit; Urlaube zählen nicht. Bei Global: Monate im Land des Outgoing-Partners.</small>
+        </div>
+        <fieldset class="field">
+          <legend>Hast du eine Betreuungszusage (Supervisor) an der Uni Graz?</legend>
+          <div class="seg">
+            <label><input type="radio" name="mentor" value="yes" id="m-y"> Ja</label>
+            <label><input type="radio" name="mentor" value="talk" id="m-t" checked> Im Gespräch</label>
+            <label><input type="radio" name="mentor" value="no" id="m-n"> Noch nicht</label>
+          </div>
+        </fieldset>
+        <fieldset class="field" id="gfOnly" hidden>
+          <legend>Staatsangehörigkeit oder 5 Jahre Wohnsitz in EU/assoziiertem Staat?</legend>
+          <div class="seg">
+            <label><input type="radio" name="nat" value="yes" id="n-y" checked> Ja</label>
+            <label><input type="radio" name="nat" value="no" id="n-n"> Nein</label>
+          </div>
+        </fieldset>
+        <label class="chk"><input type="checkbox" id="refugee"><span>Ich habe Flüchtlingsstatus (Genfer Konvention) oder EU-Schutzstatus. Dann gilt die Mobilitätsregel nicht.</span></label>
+      </form>
+      <div class="results" id="eligOut" aria-live="polite"></div>
+    </div>
+    <p class="note">Orientierung, keine verbindliche Prüfung. Die EU stellt auf der REA-Website ein offizielles Rechentool für die 8 Jahre bereit. Bei Unklarheit: msca@uni-graz.at oder der nationale Kontaktpunkt (FFG).</p>
+  </section>
+
+  <!-- Zeitplan -->
+  <section class="panel" role="tabpanel" id="p-plan" aria-labelledby="tab-plan" hidden>
+    <h2 id="planTitle">Dein Weg zur Deadline</h2>
+    <ol class="tl" id="timeline"></ol>
+    <p class="note">Termine nach dem Muster 2026 (Call-Öffnung April, Workshop Juni, Deadline September). Für spätere Ausschreibungen sind die Zwischentermine Schätzungen; das Datum des Proposal Checks gibt die Uni Graz bekannt.</p>
+  </section>
+
+  <!-- Checkliste -->
+  <section class="panel" role="tabpanel" id="p-list" aria-labelledby="tab-list" hidden>
+    <h2>Ist mein Antrag vollständig?</h2>
+    <div class="progress"><div class="bar"><i id="barFill"></i></div><small id="barText"></small></div>
+    <div class="groups" id="groups"></div>
+    <button class="ghost" id="reset" type="button">Alle Häkchen entfernen</button>
+    <p class="note">Deine Häkchen werden nur in diesem Browser gespeichert.</p>
+  </section>
+
+  <!-- Budget -->
+  <section class="panel" role="tabpanel" id="p-budget" aria-labelledby="tab-budget" hidden>
+    <h2>Was bringt mir die Fellowship?</h2>
+    <div class="two">
+      <div class="form">
+        <div class="field">
+          <label for="months">Laufzeit European Fellowship</label>
+          <div class="range"><input type="range" id="months" min="12" max="24" value="24"><output id="monthsOut">24 Monate</output></div>
+        </div>
+        <div class="field">
+          <label for="nap">Non-Academic Placement (am Ende, optional)</label>
+          <div class="range"><input type="range" id="nap" min="0" max="6" value="0"><output id="napOut">0 Monate</output></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="family"><span>Familienzulage (verheiratet, eingetragene Partnerschaft oder Kinder zum Stichtag)</span></label>
+        <div><div class="big" id="total"></div><small class="note" id="totalNote"></small></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Posten</th><th class="n">€ / Monat</th><th class="n">Gesamt</th></tr></thead>
+          <tbody id="budgetRows"></tbody>
+          <tfoot><tr><td>Summe</td><td class="n" id="sumM"></td><td class="n" id="sumT"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <p class="note">Sätze der Ausschreibung 2026 laut FFG (können sich jährlich ändern), Österreich mit Länderkoeffizient 109,4 %. Die Living Allowance ist ein Brutto-Brutto-Betrag (inkl. aller Abgaben); dein Nettogehalt ist deutlich niedriger. Research-, Training- und Managementpauschale gehen an die Uni Graz für deine Projektkosten.</p>
+  </section>
+
+  <!-- Kontakte -->
+  <section class="panel" role="tabpanel" id="p-contact" aria-labelledby="tab-contact" hidden>
+    <h2>Wen frage ich was?</h2>
+    <div class="contacts">
+      <div class="contact"><b>Allgemeine Fragen, Part A, Eligibility</b><code>msca@uni-graz.at</code></div>
+      <div class="contact"><b>Workshop, Mentor:innensuche</b>Harald Kleinberger-Pierer<code>harald.kleinberger-pierer@uni-graz.at</code></div>
+      <div class="contact"><b>Portal, Einreichung, PDMS</b>Thomas Russold<code>thomas.russold@uni-graz.at</code></div>
+      <div class="contact"><b>Reisekosten Workshop</b>Cordula Gallas<code>cordula.gallas@uni-graz.at</code></div>
+      <div class="contact"><b>Karriere, PostDoc Office</b>Research Careers Campus<code>rcc@uni-graz.at</code></div>
+      <div class="contact"><b>Datenmanagement (DMP)</b>Helmut Klug<code>helmut.klug@uni-graz.at</code></div>
+      <div class="contact"><b>Proposal Check, nationaler Kontaktpunkt</b>FFG<code>Marie.Curie@ffg.at</code></div>
+      <div class="contact"><b>PIC der Universität Graz</b>für Part A im Portal<code>999873188</code></div>
+    </div>
+    <p class="note">Offizielle Unterlagen: <a href="https://marie-sklodowska-curie-actions.ec.europa.eu/calls/msca-postdoctoral-fellowships-2026" target="_blank" rel="noopener">MSCA-PF 2026 Call</a> · <a href="https://ec.europa.eu/info/funding-tenders/opportunities/portal" target="_blank" rel="noopener">Funding &amp; Tenders Portal</a> · <a href="https://horizoneuropencpportal.eu/store/handbooks-msca" target="_blank" rel="noopener">RADIANCE-Handbücher</a></p>
+  </section>
+
+  <footer>Zusammengestellt aus den Unterlagen des Forschungsmanagements der Universität Graz, des EC Guide for Applicants 2026, des RADIANCE-Handbuchs 2026 und der FFG-Workshopfolien. Verbindlich sind ausschließlich die offiziellen Call-Dokumente.</footer>
+</div>
+
+<script>
+(function(){
+let DEADLINE;
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtDate = d => d.toLocaleDateString("de-AT",{day:"numeric",month:"short",year:"numeric"});
+const eur = n => n.toLocaleString("de-AT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+
+/* Deadline + Countdown */
+function initDeadline(){
+  const saved=store.get('kompass-dl');
+  let v=saved||"2026-09-09";
+  if(!saved && new Date(v+"T17:00:00+02:00")<new Date()) v="2027-09-09";
+  $("dl").value=v; setDeadline();
+}
+function setDeadline(){
+  const v=$("dl").value||"2026-09-09";
+  DEADLINE=new Date(v+"T17:00:00+02:00");
+  $("dlNote").textContent = v==="2026-09-09" ? "offizieller Termin 2026" : (v==="2027-09-09" ? "Schätzung: mit dem offiziellen Termin im Funding & Tenders Portal ersetzen" : "selbst eingetragen");
+  const back=new Date(DEADLINE); back.setFullYear(back.getFullYear()-3);
+  $("atLabel").textContent=`Monate in Österreich gelebt oder gearbeitet, seit ${fmtDate(back)}`;
+  $("planTitle").textContent=`Dein Weg zur Deadline ${DEADLINE.getFullYear()}`;
+}
+function countdown(){
+  const now = new Date(); const days = Math.ceil((DEADLINE-now)/864e5);
+  $("countdown").innerHTML = days>0
+    ? `<b>${days}</b><span>Tage bis zur Deadline am ${DEADLINE.toLocaleDateString("de-AT",{day:"numeric",month:"long",year:"numeric"})}, 17:00 Uhr (Brüssel)</span>`
+    : `<span>Diese Deadline ist vorbei. Trag oben die Deadline der nächsten Ausschreibung ein.</span>`;
+}
+$("dl").addEventListener('change',()=>{store.set('kompass-dl',$("dl").value);setDeadline();countdown();elig();timeline()});
+
+/* Tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on});store.set('kompass-tab',id)}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>show(t.id));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];show(n.id);n.focus()}})});
+const lastTab=store.get('kompass-tab'); if(lastTab && $(lastTab)) show(lastTab);
+
+/* Eignungscheck */
+function res(cls,label,title,text){return `<div class="res ${cls}"><span class="pill">${label}</span><strong>${title}</strong><p>${text}</p></div>`}
+function elig(){
+  const type=document.querySelector('input[name=type]:checked').value;
+  $("gfOnly").hidden = type!=="GF";
+  const out=[]; let worst=0; const rank={ok:0,warn:1,bad:2};
+  const add=(c,...a)=>{out.push(res(c,...a));worst=Math.max(worst,rank[c])};
+  const phdVal=$("phd").value;
+  if(!phdVal){add("warn","offen","Promotion","Bitte Datum eingeben.")}
+  else{
+    const phd=new Date(phdVal+"T00:00:00");
+    if(phd>DEADLINE){add("bad","nein","Promotion",`Die Verteidigung muss vor der Deadline (${fmtDate(DEADLINE)}) erfolgreich abgeschlossen sein.`)}
+    else{
+      add("ok","ja","Promotion","Vor der Deadline abgeschlossen.");
+      const days=(DEADLINE-phd)/864e5 - (+$("kids").value||0)*548 - (+$("ded").value||0)*30.44;
+      const yrs=Math.max(0,days/365.25);
+      const y=yrs.toFixed(1).replace('.',',');
+      if(yrs<=7.5) add("ok","ja","Forschungserfahrung",`ca. ${y} Jahre (nach Abzügen), Grenze sind 8 Jahre.`);
+      else if(yrs<=8) add("warn","knapp","Forschungserfahrung",`ca. ${y} Jahre, knapp unter 8. Genau mit dem REA-Tool nachrechnen.`);
+      else add("bad","nein","Forschungserfahrung",`ca. ${y} Jahre, über 8. Prüfe, ob weitere Zeiten abziehbar sind (z. B. Zeiten außerhalb der Forschung).`);
+    }
+  }
+  const at=+$("at").value||0;
+  if($("refugee").checked) add("ok","ja","Mobilität","Mit Flüchtlings- oder Schutzstatus gilt die Mobilitätsregel nicht.");
+  else if(at<=12) add("ok","ja","Mobilität",`${at} von maximal 12 Monaten in den 36 Monaten vor der Deadline.`);
+  else add("bad","nein","Mobilität",`${at} Monate, erlaubt sind höchstens 12 in den 36 Monaten vor der Deadline.`);
+  const m=document.querySelector('input[name=mentor]:checked').value;
+  if(m==="yes") add("ok","ja","Supervisor in Graz","Zusage vorhanden.");
+  else if(m==="talk") add("warn","offen","Supervisor in Graz","Zusage einholen, sie ist für Workshop und Antrag nötig.");
+  else add("warn","offen","Supervisor in Graz","Noch niemand? Schreib an msca@uni-graz.at, das Forschungsmanagement schlägt passende Personen vor.");
+  if(type==="GF"){
+    if(document.querySelector('input[name=nat]:checked').value==="yes") add("ok","ja","Nationalität (Global)","Erfüllt.");
+    else add("bad","nein","Nationalität (Global)","Global Fellowships nur für Staatsangehörige oder Langzeitansässige von EU- oder assoziierten Staaten. Die European Fellowship steht dir offen.");
+  }
+  const v=[["ok","Sieht gut aus: Du erfüllst die Grundbedingungen."],["warn","Fast: Kläre die offenen Punkte."],["bad","So nicht förderfähig: Siehe rot markierte Punkte."]][worst];
+  $("eligOut").innerHTML=`<div class="verdict ${v[0]}">${v[1]}</div>`+out.join("");
+  store.set('kompass-elig',{type,phd:phdVal,kids:$("kids").value,ded:$("ded").value,at:$("at").value,mentor:m,ref:$("refugee").checked});
+}
+const saved=store.get('kompass-elig');
+if(saved){ $("phd").value=saved.phd||""; $("kids").value=saved.kids; $("ded").value=saved.ded; $("at").value=saved.at; $("refugee").checked=!!saved.ref;
+  const t=document.querySelector(`input[name=type][value="${saved.type}"]`); if(t) t.checked=true;
+  const mm=document.querySelector(`input[name=mentor][value="${saved.mentor}"]`); if(mm) mm.checked=true; }
+$("elig").addEventListener('input',elig); $("elig").addEventListener('change',elig); $("refugee").addEventListener('change',elig);
+
+/* Zeitplan */
+const steps=[
+  ["2026-04-09","Call öffnet","Vorlagen im Portal verfügbar. Registrieren, Einreichung anlegen (PIC 999873188), Part B-Vorlage herunterladen."],
+  ["2026-05-01","Anmeldung zum Workshop","CV und Name der Mentor:in an Harald Kleinberger-Pierer. Plätze begrenzt."],
+  ["2026-06-01","Vorbereitung","CV im Format von Abschnitt 4, Projektskizze auf 3–4 Seiten, Ideen für Arbeitspakete und Secondments, Part A beginnen."],
+  ["2026-06-16","Workshop in Graz (16.–17. Juni)","Expert:innen, FFG und Gutachter:innen. Reisekosten bis 600 € werden nach Einreichung erstattet."],
+  ["2026-07-01","Schreiben","Part B1 und B2 ausarbeiten, Feedback von Mentor:in und Kolleg:innen holen."],
+  ["2026-08-01","Proposal Check","Reifen Entwurf (B1 + B2) an Marie.Curie@ffg.at und msca@uni-graz.at. Optional KI-Check mit uniGPT."],
+  ["2026-08-31","Interne Registrierung (PDMS)","Supervisor:in registriert den Antrag; braucht Entwurf und Screenshot der Budgettabelle."],
+  ["2026-09-05","Erste Einreichung","Einreichen, PDFs wieder herunterladen und prüfen. Danach beliebig oft verbessern."],
+  ["2026-09-09","Deadline, 17:00 Uhr Brüssel","Am Tag selbst nichts mehr ändern.",true]
+];
+function timeline(){
+  const now=new Date();
+  $("timeline").innerHTML=steps.map(([d,t,s,key])=>{
+    const dt=new Date(DEADLINE.getFullYear()+d.slice(4)+"T12:00:00"); const past=dt<now; const days=Math.ceil((dt-now)/864e5);
+    const when=past?"":(days===0?"heute":`in ${days} Tagen`);
+    return `<li class="${past?'past':''} ${key?'key':''}"><div class="d">${fmtDate(dt)}</div><div class="dot"></div><div class="t"><b>${t}${when?`<span class="when">${when}</span>`:""}</b><span>${s}</span></div></li>`}).join("");
+}
+
+/* Checkliste */
+const groups={
+  "Vorbereitung":["Förderfähigkeit geprüft (8 Jahre, Mobilität)","Supervisor-Zusage der Uni Graz","Registrierung im Funding & Tenders Portal","Einreichung angelegt, richtiger Typ (EF/GF)","Vorlage Part B 2026 heruntergeladen","Kontaktperson des Forschungsmanagements hinzugefügt"],
+  "Part A (Portal)":["Titel (max. 200 Zeichen) und Akronym","Abstract (max. 2.000 Zeichen, nichts Vertrauliches)","Panel gewählt, 3–5 Keywords (erste zwei aus dem Panel)","Angaben zu Forscher:in und Supervisor:in","Gleichstellungsplan: „Ja“","Ethik-Selbstbewertung und Sicherheitsfragen","Placement-Partner und Budgetzeile (falls Placement)"],
+  "Part B1 (max. 10 Seiten)":["1.1 Ziele, über den Stand der Forschung hinaus","1.2 Methodik inkl. Gender, Interdisziplinarität, Open Science, DMP","1.3 Betreuung, Training, Wissenstransfer, Career Development Plan","1.4 Eigene Qualifikation","2.1 Karriereperspektiven","2.2 Verbreitung, Verwertung, Kommunikation (konkret)","2.3 Wissenschaftliche, gesellschaftliche, wirtschaftliche Wirkung","3.1 Arbeitspakete, Deliverables, Meilensteine, Gantt-Chart, Risiken","3.2 Gastinstitution","Format: A4, Ränder 15 mm, Times New Roman 11 pt, keine Links, Anleitungstexte gelöscht"],
+  "Part B2":["4 CV (ca. 5 Seiten, projektbezogen)","5 Tabellen 5.1/5.2 (max. 1 Seite Uni Graz, ½ Seite je Partner)","6/7 Ethik und Sicherheit (falls nötig)","8 Green Charter","9 Letter of Commitment (nur Global)","Erklärung zur KI-Nutzung (falls verwendet)"],
+  "Vor der Deadline":["Proposal Check von Uni Graz und FFG eingeholt","PDMS-Registrierung durch Supervisor:in","Erste Einreichung bis 5. September","PDFs nach dem Upload geprüft und mit Zeitstempel gesichert","Alle Warnungen im Portal behoben"]
+};
+let checks=store.get('kompass-checks')||{};
+function list(){
+  let total=0,done=0;
+  $("groups").innerHTML=Object.entries(groups).map(([g,items],gi)=>{
+    let gd=0;
+    const rows=items.map((it,ii)=>{const id=`c${gi}_${ii}`;const on=!!checks[id];total++;if(on){done++;gd++}
+      return `<label class="chk ${on?'done':''}" for="${id}"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${it}</span></label>`}).join("");
+    return `<div class="group"><h3>${g}<span>${gd}/${items.length}</span></h3>${rows}</div>`}).join("");
+  $("barFill").style.width=(done/total*100)+"%";
+  $("barText").textContent=`${done} von ${total} Punkten erledigt`;
+}
+$("groups").addEventListener('change',e=>{if(e.target.type==='checkbox'){checks[e.target.id]=e.target.checked;store.set('kompass-checks',checks);list();const el=$(e.target.id);if(el)el.focus()}});
+let armed=false;
+$("reset").addEventListener('click',()=>{const b=$("reset");
+  if(!armed){armed=true;b.classList.add('armed');b.textContent="Wirklich alle entfernen? Nochmals klicken";setTimeout(()=>{armed=false;b.classList.remove('armed');b.textContent="Alle Häkchen entfernen"},4000);return}
+  checks={};store.set('kompass-checks',checks);armed=false;b.classList.remove('armed');b.textContent="Alle Häkchen entfernen";list()});
+
+/* Budget */
+function budget(){
+  const m=+$("months").value, n=+$("nap").value, fam=$("family").checked, tm=m+n;
+  $("monthsOut").textContent=`${m} Monate`; $("napOut").textContent=`${n} Monate`;
+  const rows=[["Living Allowance (Gehalt, brutto-brutto)",6350*1.094],["Mobility Allowance",710]];
+  if(fam) rows.push(["Family Allowance",660]);
+  rows.push(["Research, Training, Networking",1000],["Management & Overhead",650]);
+  const sum=rows.reduce((a,r)=>a+r[1],0);
+  $("budgetRows").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toLocaleString("de-AT",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="n">${eur(r[1]*tm)}</td></tr>`).join("");
+  $("sumM").textContent=sum.toLocaleString("de-AT",{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("sumT").textContent=eur(sum*tm);
+  $("total").textContent=eur(sum*tm);
+  $("totalNote").textContent=`für ${tm} Monate${n?` (davon ${n} Monate Placement)`:""}`;
+}
+["months","nap","family"].forEach(id=>$(id).addEventListener('input',budget));
+
+initDeadline(); countdown(); elig(); timeline(); list(); budget();
+})();
+</script>

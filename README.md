@@ -48,6 +48,12 @@ Kontakt Uni Graz: msca@uni-graz.at
 ### `05_Workshop_Graz_2026/` – MSCA-PF-Workshop, 16.–17. Juni 2026
 Einladung, Bedingungen für Reisekostenerstattung (bis 600 €), allgemeine Workshop-Folien, FFG-Folien „Preparing a Proposal", Folien zu alternativen Förderungen in Österreich (FWF, FFG, ÖAW u. a.).
 
+### `06_Hilfestellungen/` – aufbereitete Hilfen für Post-Docs
+| Datei | Inhalt |
+|---|---|
+| Leitfaden_MSCA-PF_Uni-Graz.md | Leitfaden in 10 Schritten: Förderfähigkeit, Budget, Part A/B, Querschnittsthemen, Zeitplan, Kontakte |
+| msca-kompass.html | Web-App: Eignungscheck, Zeitplan, Checkliste, Budgetrechner, Kontakte (im Browser öffnen) |
+
 ### `99_Archiv/` – ältere Versionen
 RADIANCE-Handbuch 2025, Green Charter 2023 (Scan ohne Textebene).
 
