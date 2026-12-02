@@ -55,6 +55,8 @@ Einladung, Bedingungen für Reisekostenerstattung (bis 600 €), allgemeine Work
 | msca-kompass.html | Web-App: Eignungscheck, Zeitplan, Checkliste, Budgetrechner, Kontakte (im Browser öffnen) |
 | infografik-msca-pf.html | Einseitige Infografik: Förderfähigkeit, Fellowship-Typen, Bewertung, Zeitplan, Budget |
 | Podcast-Skript_MSCA-PF.md | Skript für eine ca. 10-minütige Podcast-Folge mit zwei Stimmen |
+| Podcast_MSCA-PF_Folge1.mp3 | Audiofassung des Skripts (ca. 5,5 Min.), synthetische Stimmen (Piper TTS, Stimmen „Thorsten“ und „Kerstin“, CC0) |
+| podcast-tools/build_podcast.py | Skript, mit dem die MP3 aus dem Podcast-Skript erzeugt wurde |
 
 Die Präsentation (12 Folien) liegt als Claude-Artifact vor und kann von dort als PowerPoint oder PDF exportiert werden.
 
